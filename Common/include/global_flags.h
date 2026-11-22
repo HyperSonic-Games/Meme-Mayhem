@@ -63,19 +63,25 @@ Any violation of the Non-Commercial Restriction, Mod Requirements, or attributio
 #include <stdint.h>
 #include <stdbool.h>
 
-// Version starts at 0 and increments by 1 for every release.
-#define MM_VERSION UINT32_C(0)
+/*
+version starts at 0 and increments by 1 for every release
+this is stored as an unsigned 32 bit integer
+*/
+#define MM_VERSION 0
 
 /*
-Whether this build contains source code modifications.
+whether this build contains source code modifications
 
-This prevents modified and unmodified source builds from
+this prevents modified and unmodified source builds from
 accidentally connecting and causing compatibility issues
 
-This does NOT prevent differently modified builds from connecting
+this does NOT prevent differently modified builds from connecting
 
-Preventing that is the responsibility of the mod and/or its user
+preventing that is the responsibility of the mod and/or its user
+
+0 = false
+1 = true
 */
-#define MM_IS_SOURCE_MODDED false
+#define MM_IS_SOURCE_MODDED 0
 
 #endif // MEME_MAYHEM_COMMON_GLOBAL_FLAGS_H

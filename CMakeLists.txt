@@ -126,6 +126,7 @@ if(MM_BUILD_CLIENT)
         Client/src/main.c
         Client/src/scene_manager.c
         Client/src/main_menu.c
+        Client/src/display.c
     )
 
     target_include_directories(MMClient PRIVATE

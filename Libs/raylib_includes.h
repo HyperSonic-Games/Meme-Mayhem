@@ -67,12 +67,12 @@ Any violation of the Non-Commercial Restriction, Mod Requirements, or attributio
 
 #define RAYMATH_USE_SIMD_INTRINSICS 1
 
-#include "config.h"
-#include "raylib.h"
-#include "raymath.h"
-#include "rlgl.h"
+#include "raylib/src/config.h"
+#include "raylib/src/raylib.h"
+#include "raylib/src/raymath.h"
+#include "raylib/src/rlgl.h"
 
-#include "raygui.h"
+#include "raygui/src/raygui.h"
 
 
 

@@ -57,27 +57,110 @@ The Software is provided “AS IS”, without warranty of any kind, express or i
 8. Termination
 Any violation of the Non-Commercial Restriction, Mod Requirements, or attribution requirements automatically terminates this license.
 */
-
+#include "display.h"
+#include "raylib.h"
 #include <stdint.h>
 #include <stdlib.h>
 
-// raygui impl
-#define RAYGUI_IMPLEMENTATION
 
 #include "raylib_includes.h"
 
 #include "main_menu.h"
+
 #include "scene_manager.h"
 
-/*
-main menu scene init function
-*/
+#include "localized_text.h"
+
+#include <stdint.h>
+
+
+#define MAIN_MENU_NO_BUTTON UINT8_C(0)
+
+#define MAIN_MENU_PLAY_BUTTON UINT8_C(1)
+
+#define MAIN_MENU_CREDITS_BUTTON UINT8_C(2)
+
+#define MAIN_MENU_QUIT_BUTTON UINT8_C(3)
+
 bool init_scene(Scene *self) {
-    
+
+    self->data = NULL;
+
     return true;
 }
 
-bool run_scene(Scene *self) {
+bool run_scene(Scene *self, void *data) {
+    if (self == NULL || data == NULL) {
+        return false;
+    }
+
+    DisplayBeginFrame();
+
+    const float button_width = 160.0f;
+    const float button_height = 40.0f;
+    const float button_spacing = 12.0f;
+
+    const float total_height = (button_height * 3.0f) + (button_spacing * 2.0f);
+    const float start_y = (VIRTUAL_HEIGHT - total_height) / 2.0f;
+    const float button_x = (VIRTUAL_WIDTH - button_width) / 2.0f;
+
+    Rectangle play_button = {
+        .x = button_x,
+        .y = start_y,
+        .width = button_width,
+        .height = button_height
+    };
+
+    Rectangle credits_button = {
+        .x = button_x,
+        .y = start_y + button_height + button_spacing,
+        .width = button_width,
+        .height = button_height
+    };
+
+    Rectangle quit_button = {
+        .x = button_x,
+        .y = start_y + (button_height + button_spacing) * 2.0f,
+        .width = button_width,
+        .height = button_height
+    };
+
+    if (
+        GuiButton(
+            play_button,
+            GetLocalizedString(STRINGID_MAIN_MENU_PLAY)
+        )
+    ) {
+        ((MainMenuSceneData*)data)->button_pressed = MAIN_MENU_PLAY_BUTTON;
+    }
+
+    if (
+        GuiButton(
+            credits_button,
+            GetLocalizedString(STRINGID_MAIN_MENU_CREDITS)
+        )
+    ) {
+        ((MainMenuSceneData*)data)->button_pressed = MAIN_MENU_CREDITS_BUTTON;
+    }
+
+    if (
+        GuiButton(
+            quit_button,
+            GetLocalizedString(STRINGID_MAIN_MENU_QUIT)
+        )
+    ) {
+        ((MainMenuSceneData*)data)->button_pressed = MAIN_MENU_CREDITS_BUTTON;
+    }
+
+    DisplayEndFrame();
+
+    return true;
+}
+
+bool cleanup_scene(Scene *self) {
+    if (self == NULL) {
+        return false;
+    }
     return true;
 }
 
@@ -85,8 +168,8 @@ Scene CreateMainMenuScene(void) {
     Scene scene;
 
     scene.init_scene = init_scene;
-    scene.run_scene = NULL;
-    scene.cleanup_scene = NULL;
+    scene.run_scene = run_scene;
+    scene.cleanup_scene = cleanup_scene;
 
     return scene;
 }

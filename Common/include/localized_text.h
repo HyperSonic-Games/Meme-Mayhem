@@ -60,19 +60,45 @@ Any violation of the Non-Commercial Restriction, Mod Requirements, or attributio
 #ifndef MEME_MAYHEM_COMMON_LOCALIZED_TEXT_H
 #define MEME_MAYHEM_COMMON_LOCALIZED_TEXT_H
 
+#include <stdbool.h>
+
 typedef enum {
     LANGUAGE_EN = 0,
-    LANGUAGE_FR,
     LANGUAGE_RU,
 
     LANGUAGE_COUNT
 } Language;
 
 typedef enum {
-    // Todo(A-Boring-Square): add text ids for translation
+    STRINGID_MAIN_MENU_PLAY,
+    STRINGID_MAIN_MENU_CREDITS,
+    STRINGID_MAIN_MENU_QUIT,
+
     STRINGID_COUNT
 } StringID;
 
+/*
+sets the current language
+returns false if the supplied language is invalid
+*/
+bool SetLanguage(Language lang);
+
+/*
+retrieves the currently
+selected language
+*/
+Language GetLanguage(void);
+
+/*
+Retrieves a translated string for the specified language
+Falls back to English if the translation is missing
+*/
 const char *GetTranslatedString(Language lang, StringID id);
+
+/*
+retrieves a translated string using the
+currently selected language
+*/
+const char *GetLocalizedString(StringID id);
 
 #endif // MEME_MAYHEM_COMMON_LOCALIZED_TEXT_H

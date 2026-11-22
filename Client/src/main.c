@@ -58,8 +58,42 @@ The Software is provided “AS IS”, without warranty of any kind, express or i
 Any violation of the Non-Commercial Restriction, Mod Requirements, or attribution requirements automatically terminates this license.
 */
 
+#include "global_flags.h"
+#include "raylib.h"
+
+#define STR_HELPER(x) #x
+#define STR(x) STR_HELPER(x)
+#define BOOL_STR_0 "false"
+#define BOOL_STR_1 "true"
+#define BOOL_STR_HELPER(x) BOOL_STR_##x
+#define BOOL_STR(x) BOOL_STR_HELPER(x)
+
+#define WINDOW_TITLE "Meme Maymem | Version: " STR(MM_VERSION) \
+" | Is Source Modded: " BOOL_STR(MM_IS_SOURCE_MODDED)
+
+// raygui impl
+#define RAYGUI_IMPLEMENTATION
+
 #include "raylib_includes.h"
+#include "display.h"
+
+
+void Init(void) {
+    InitDisplay(VIRTUAL_WIDTH, VIRTUAL_HEIGHT, WINDOW_TITLE);
+    // ToggleBorderlessWindowed();
+    SetTargetFPS(120);
+}
 
 int main() {
-  return 0;
+    Init();
+
+    while(!WindowShouldClose()) {
+        DisplayBeginFrame();
+        ClearBackground(WHITE);
+        DrawFPS(0, 0);
+        DisplayEndFrame();
+        
+    }
+
+    return 0;
 }

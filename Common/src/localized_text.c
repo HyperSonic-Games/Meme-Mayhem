@@ -58,32 +58,60 @@ The Software is provided “AS IS”, without warranty of any kind, express or i
 Any violation of the Non-Commercial Restriction, Mod Requirements, or attribution requirements automatically terminates this license.
 */
 #include <stddef.h>
+#include <stdbool.h>
 
 #include "localized_text.h"
+#include "raylib/src/config.h"
+#include "raylib/src/raylib.h"
 
 const char *STRING_TABLE[LANGUAGE_COUNT][STRINGID_COUNT] = {
     [LANGUAGE_EN] = {
-
-    },
-    [LANGUAGE_FR] = {
-
+        "Play",
+        "Credits",
+        "Quit",
     },
     [LANGUAGE_RU] = {
-
+        "Играть",
+        "Авторы",
+        "Выход",
     }
 };
 
+/*
+stores the currently selected language
+defaults to English
+*/
+static Language CURRENT_LANGUAGE = LANGUAGE_EN;
+
+bool SetLanguage(Language lang) {
+    if (lang < 0 || lang >= LANGUAGE_COUNT) {
+        return false;
+    }
+
+    CURRENT_LANGUAGE = lang;
+    return true;
+}
+
+Language GetLanguage(void) {
+    return CURRENT_LANGUAGE;
+}
+
 const char *GetTranslatedString(Language lang, StringID id) {
-    if (lang < 0 || lang >= LANGUAGE_COUNT || id < 0 || id >= STRINGID_COUNT) {
+    if (lang < 0 || lang >= LANGUAGE_COUNT ||
+        id < 0 || id >= STRINGID_COUNT) {
         return "INVALID_STRING_ID";
     }
 
     const char *str = STRING_TABLE[lang][id];
-    
-    // Fall back to English if a translation is missing (NULL)
+
+    // fall back to English if a translation is missing (NULL)
     if (str == NULL) {
         str = STRING_TABLE[LANGUAGE_EN][id];
     }
 
     return (str != NULL) ? str : "MISSING_TEXT";
+}
+
+const char *GetLocalizedString(StringID id) {
+    return GetTranslatedString(CURRENT_LANGUAGE, id);
 }
