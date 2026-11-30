@@ -65,6 +65,8 @@ Any violation of the Non-Commercial Restriction, Mod Requirements, or attributio
 
 #include "cclass.h"
 
+#define SCENE_MANAGER_MAX_SCENE_ID_LENGTH 255
+
 // Forward declaration
 typedef struct Scene Scene;
 

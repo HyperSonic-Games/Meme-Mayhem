@@ -72,8 +72,12 @@ Any violation of the Non-Commercial Restriction, Mod Requirements, or attributio
 #include "raylib/src/raymath.h"
 #include "raylib/src/rlgl.h"
 
+
+Vector2 DisplayGetMousePosition(void);
+
+// Patch raygui to use our mouse pos function instead of raylib's
+#define GUI_POINTER_POSITION DisplayGetMousePosition()
+
 #include "raygui/src/raygui.h"
-
-
 
 #endif // MEME_MAYHEM_LIBS_RAYLIB_INCLUDES_H

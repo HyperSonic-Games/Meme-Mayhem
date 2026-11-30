@@ -77,20 +77,67 @@ Any violation of the Non-Commercial Restriction, Mod Requirements, or attributio
 #include "raylib_includes.h"
 #include "display.h"
 
+#include "scene_manager.h"
+
+#include "main_menu.h"
+
+#include <stdbool.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <stdio.h>
+
+void CrashAndBurn(void) {
+    fprintf(
+        stderr,
+        "Well this is not suposed to happen...\nplease report this to us at https://discord.com/invite/AFD9KwPCXk"
+    );
+    abort();
+}
+
+void FailGracefuly(const char* err_msg) {
+    ShutdownDisplay();
+    fprintf(
+        stderr,
+        "%s", err_msg
+    );
+    exit(EXIT_FAILURE);
+}
+
+char *current_scene_id = NULL;
+SceneManager *scene_manager = NULL;
 
 void Init(void) {
     InitDisplay(VIRTUAL_WIDTH, VIRTUAL_HEIGHT, WINDOW_TITLE);
-    // ToggleBorderlessWindowed();
+    #ifdef NDEBUG
+    ToggleBorderlessWindowed();
+    #endif
     SetTargetFPS(120);
+
+    scene_manager = NEW(SceneManager);
+
+    if (scene_manager == NULL) {
+        fprintf(
+            stderr,
+            "main.c:Init | Could not allocate memory for the scene manager\n"
+        );
+        exit(EXIT_FAILURE);
+    }
+
 }
 
 int main() {
     Init();
 
     while(!WindowShouldClose()) {
+
+
+
+        // Draw FPS in debug mode and also clear the screen
         DisplayBeginFrame();
-        ClearBackground(WHITE);
+        ClearBackground(BLACK);
+        #ifndef NDEBUG
         DrawFPS(0, 0);
+        #endif
         DisplayEndFrame();
         
     }

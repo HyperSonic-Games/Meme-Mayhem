@@ -58,53 +58,70 @@ The Software is provided “AS IS”, without warranty of any kind, express or i
 Any violation of the Non-Commercial Restriction, Mod Requirements, or attribution requirements automatically terminates this license.
 */
 #include "display.h"
-#include "raylib.h"
 #include <math.h>
 
-static RenderTexture2D target;
-
-static Rectangle destRect;
-
+static RenderTexture2D target = {0};
+static Rectangle destRect = {0};
 static float scale = 1.0f;
+static int lastScreenWidth = 0;
+static int lastScreenHeight = 0;
+
+static void UpdateDisplayScaling(int screenWidth, int screenHeight) {
+    lastScreenWidth = screenWidth;
+    lastScreenHeight = screenHeight;
+
+    // find the largest whole number multiplier that fits the window
+    float rawScale = fminf(
+        (float)screenWidth / VIRTUAL_WIDTH,
+        (float)screenHeight / VIRTUAL_HEIGHT
+    );
+
+    scale = fmaxf(1.0f, floorf(rawScale));
+
+    // center the integer scaled canvas inside the window
+    destRect = (Rectangle){
+        floorf((screenWidth - (VIRTUAL_WIDTH * scale)) * 0.5f),
+        floorf((screenHeight - (VIRTUAL_HEIGHT * scale)) * 0.5f),
+        VIRTUAL_WIDTH * scale,
+        VIRTUAL_HEIGHT * scale
+    };
+}
 
 void InitDisplay(int windowWidth, int windowHeight, const char *title) {
-    SetConfigFlags(
-        FLAG_WINDOW_RESIZABLE |
-        FLAG_WINDOW_HIGHDPI |
-        FLAG_WINDOW_ALWAYS_RUN
-    );
+    unsigned int flags = FLAG_WINDOW_HIGHDPI | FLAG_WINDOW_ALWAYS_RUN;
+    #ifndef NDEBUG
+        flags |= FLAG_WINDOW_RESIZABLE;
+    #endif
+
+    SetConfigFlags(flags);
     InitWindow(windowWidth, windowHeight, title);
     SetWindowMinSize(VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
 
     target = LoadRenderTexture(VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
     SetTextureFilter(target.texture, TEXTURE_FILTER_POINT);
+
+    UpdateDisplayScaling(GetScreenWidth(), GetScreenHeight());
 }
 
 void ShutdownDisplay(void) {
-    UnloadRenderTexture(target);
+    if (target.id > 0) {
+        UnloadRenderTexture(target);
+        target = (RenderTexture2D){0};
+    }
     CloseWindow();
 }
 
 void DisplayBeginFrame(void) {
-    // find the largest whole-number multiplier that fits the window
-    float rawScale = fminf(
-        (float)GetScreenWidth() / VIRTUAL_WIDTH,
-        (float)GetScreenHeight() / VIRTUAL_HEIGHT
-    );
-
-    scale = floorf(rawScale);
-
-    if (scale < 1.0f) {
-        scale = 1.0f;
+    #ifndef NDEBUG
+    if (IsKeyPressed(KEY_F11)) {
+            ToggleBorderlessWindowed();
     }
-
-    // center the integer scaled canvas inside the window
-    destRect = (Rectangle){
-        floorf((GetScreenWidth() - (VIRTUAL_WIDTH * scale)) * 0.5f),
-        floorf((GetScreenHeight() - (VIRTUAL_HEIGHT * scale)) * 0.5f),
-        VIRTUAL_WIDTH * scale,
-        VIRTUAL_HEIGHT * scale
-    };
+    #endif
+    int screenWidth = GetScreenWidth();
+    int screenHeight = GetScreenHeight();
+    if (screenWidth != lastScreenWidth || screenHeight != lastScreenHeight) {
+        UpdateDisplayScaling(screenWidth, screenHeight);
+    }
 
     BeginTextureMode(target);
 }
