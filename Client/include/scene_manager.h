@@ -33,6 +33,7 @@ All Mods or derivative works must:
 * Mods must not imply endorsement, sponsorship, or official affiliation with HyperSonic-Games unless explicitly authorized in writing.
 
 4. Attribution
+// abi-explorer: keep order
 All copies or substantial portions of the Software must include the original copyright notice and this license.
 
 5. Upstream Contributions
@@ -116,11 +117,6 @@ CLASS(SceneManager) {
     uint16_t _scene_count;
     /*
     PRIVATE
-    list of scene entries
-    */
-    SceneEntry* _scenes;
-    /*
-    PRIVATE
     scene entry index to the active scene
     used for faster lookups than using the scene's id
     */
@@ -130,6 +126,11 @@ CLASS(SceneManager) {
     if we have an active scene or not
     */
     bool _has_active_scene;
+    /*
+    PRIVATE
+    list of scene entries
+    */
+    SceneEntry* _scenes;
     /*
     get the current count of all the scenes we are storing
     in this scene manager

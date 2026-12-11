@@ -9,31 +9,15 @@ set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
-# ============================================================
-# Build options
-# ============================================================
-
 option(MM_BUILD_CLIENT "Build the game client" ON)
 option(MM_BUILD_SERVER "Build the game server" ON)
 
-# ============================================================
-# Dependency configuration
-# ============================================================
-
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
-
-# ============================================================
-# raylib
-# ============================================================
 
 set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(BUILD_GAMES OFF CACHE BOOL "" FORCE)
 
 add_subdirectory(Libs/raylib)
-
-# ============================================================
-# ENet
-# ============================================================
 
 set(ENET_SOURCES
     Libs/enet/callbacks.c
@@ -75,10 +59,6 @@ elseif(UNIX AND NOT APPLE)
     )
 endif()
 
-# ============================================================
-# miniz
-# ============================================================
-
 include(GenerateExportHeader)
 
 add_library(miniz STATIC
@@ -108,6 +88,7 @@ endif()
 add_library(Common STATIC
     Common/src/asset_system.c
     Common/src/localized_text.c
+    Common/src/error_system.c
 )
 
 target_include_directories(Common PUBLIC
@@ -148,10 +129,6 @@ if(MM_BUILD_CLIENT)
     )
 endif()
 
-# ============================================================
-# Server
-# ============================================================
-
 if(MM_BUILD_SERVER)
     add_executable(MMServer
         Server/src/main.c
@@ -171,10 +148,6 @@ if(MM_BUILD_SERVER)
         MM_SERVER
     )
 endif()
-
-# ============================================================
-# Asset copying
-# ============================================================
 
 if(MM_BUILD_CLIENT)
     add_custom_command(TARGET MMClient POST_BUILD

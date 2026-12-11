@@ -19,6 +19,10 @@ Data Assets
 
 Data files are stored in the Other assets range (8000–8999)
 
+only one ID is reserved in this range
+
+it is for the "language_conf.txt" file at ID 8000
+
 A data file's ID must correspond to the asset it configures, using the category's offset
 
 For example:
@@ -48,8 +52,7 @@ to the server and does this by using the local "Assets" folder for your server
 to acomplish this we expect some assets to be available
 under these IDs
 
-4000 - bold font
-4001 - regular font
+4000 - font
 
 NOTE(A-Boring-Square) I have tried to make this is minamal as posible
 
@@ -62,7 +65,7 @@ some files are used directly by the client or server
 for miscellaneous purposes
 
 "id ranges.txt" - Documentation describing the reserved asset ID ranges 
-and their intended uses not loaded by the game (this file :3)
+and their intended uses not loaded by the game (this file :P)
 
 "IconsAndLogos/" - Contains icons and logos used by the client and server,
 outside the regular asset registry

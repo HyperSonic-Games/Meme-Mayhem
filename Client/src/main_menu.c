@@ -73,15 +73,6 @@ Any violation of the Non-Commercial Restriction, Mod Requirements, or attributio
 
 #include <stdint.h>
 
-
-#define MAIN_MENU_NO_BUTTON UINT8_C(0)
-
-#define MAIN_MENU_PLAY_BUTTON UINT8_C(1)
-
-#define MAIN_MENU_CREDITS_BUTTON UINT8_C(2)
-
-#define MAIN_MENU_QUIT_BUTTON UINT8_C(3)
-
 bool init_scene(Scene *self) {
 
     self->data = NULL;
@@ -93,8 +84,6 @@ bool run_scene(Scene *self, void *data) {
     if (self == NULL || data == NULL) {
         return false;
     }
-
-    DisplayBeginFrame();
 
     const float button_width = 160.0f;
     const float button_height = 40.0f;
@@ -149,10 +138,8 @@ bool run_scene(Scene *self, void *data) {
             GetLocalizedString(STRINGID_MAIN_MENU_QUIT)
         )
     ) {
-        ((MainMenuSceneData*)data)->button_pressed = MAIN_MENU_CREDITS_BUTTON;
+        ((MainMenuSceneData*)data)->button_pressed = MAIN_MENU_QUIT_BUTTON;
     }
-
-    DisplayEndFrame();
 
     return true;
 }
@@ -166,7 +153,7 @@ bool cleanup_scene(Scene *self) {
 
 Scene CreateMainMenuScene(void) {
     Scene scene;
-
+    scene.data = NULL;
     scene.init_scene = init_scene;
     scene.run_scene = run_scene;
     scene.cleanup_scene = cleanup_scene;

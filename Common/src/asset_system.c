@@ -86,7 +86,7 @@ char *TrimWhitespace(char *str) {
     return str;
 }
 
-bool AssetRegistryGrow(asset_registry *registry) {
+bool AssetRegistryGrow(AssetRegistry *registry) {
     if (registry->count < registry->capacity) {
         return true;
     }
@@ -98,9 +98,9 @@ bool AssetRegistryGrow(asset_registry *registry) {
         return false;
     }
 
-    asset_registry_entry *entries = realloc(
+    AssetRegistryEntry *entries = realloc(
         registry->entries,
-        sizeof(asset_registry_entry) * new_capacity
+        sizeof(AssetRegistryEntry) * new_capacity
     );
 
     if (!entries) {
@@ -114,7 +114,7 @@ bool AssetRegistryGrow(asset_registry *registry) {
 }
 
 bool AssetRegistryParseManifest(
-    asset_registry *registry,
+    AssetRegistry *registry,
     const char *manifest_data,
     size_t manifest_size
 ) {
@@ -209,7 +209,7 @@ bool AssetRegistryParseManifest(
             break;
         }
 
-        asset_type type = AssetTypeFromString(type_text);
+        AssetType type = AssetTypeFromString(type_text);
 
         if (type == ASSET_TYPE_UNKNOWN) {
             success = false;
@@ -265,7 +265,7 @@ bool AssetRegistryParseManifest(
             break;
         }
 
-        asset_registry_entry *entry = &registry->entries[registry->count];
+        AssetRegistryEntry *entry = &registry->entries[registry->count];
 
         memset(entry, 0, sizeof(*entry));
 
@@ -288,7 +288,7 @@ bool AssetRegistryParseManifest(
     return success;
 }
 
-asset_type AssetTypeFromID(uint32_t id) {
+AssetType AssetTypeFromID(uint32_t id) {
     if (id >= ASSET_ID_PLAYER_MIN && id <= ASSET_ID_PLAYER_MAX) {
         return ASSET_TYPE_TEXTURE;
     }
@@ -333,7 +333,7 @@ asset_type AssetTypeFromID(uint32_t id) {
 }
 
 bool AssetRegistryInit(
-    asset_registry *registry,
+    AssetRegistry *registry,
     const void *archive_data,
     size_t archive_size,
     const char *manifest_data,
@@ -366,7 +366,7 @@ bool AssetRegistryInit(
     return true;
 }
 
-void AssetRegistryShutdown(asset_registry *registry) {
+void AssetRegistryShutdown(AssetRegistry *registry) {
     if (!registry) {
         return;
     }
@@ -382,7 +382,7 @@ void AssetRegistryShutdown(asset_registry *registry) {
     memset(registry, 0, sizeof(*registry));
 }
 
-asset_registry_entry *AssetRegistryFind(asset_registry *registry, uint32_t id) {
+AssetRegistryEntry *AssetRegistryFind(AssetRegistry *registry, uint32_t id) {
     if (!registry || !registry->initialized) {
         return NULL;
     }
@@ -396,7 +396,7 @@ asset_registry_entry *AssetRegistryFind(asset_registry *registry, uint32_t id) {
     return NULL;
 }
 
-bool AssetRegistryHas(const asset_registry *registry, uint32_t id) {
+bool AssetRegistryHas(const AssetRegistry *registry, uint32_t id) {
     if (!registry || !registry->initialized) {
         return false;
     }
@@ -410,7 +410,7 @@ bool AssetRegistryHas(const asset_registry *registry, uint32_t id) {
     return false;
 }
 
-asset_type AssetRegistryGetType(const asset_registry *registry, uint32_t id) {
+AssetType AssetRegistryGetType(const AssetRegistry *registry, uint32_t id) {
     if (!registry || !registry->initialized) {
         return ASSET_TYPE_UNKNOWN;
     }
@@ -424,7 +424,7 @@ asset_type AssetRegistryGetType(const asset_registry *registry, uint32_t id) {
     return ASSET_TYPE_UNKNOWN;
 }
 
-uint32_t AssetRegistryGetCount(const asset_registry *registry) {
+uint32_t AssetRegistryGetCount(const AssetRegistry *registry) {
     if (!registry || !registry->initialized) {
         return 0;
     }
@@ -432,12 +432,12 @@ uint32_t AssetRegistryGetCount(const asset_registry *registry) {
     return registry->count;
 }
 
-const void *AssetRegistryGetData(asset_registry *registry, uint32_t id, size_t *out_size) {
+const void *AssetRegistryGetData(AssetRegistry *registry, uint32_t id, size_t *out_size) {
     if (out_size) {
         *out_size = 0;
     }
 
-    asset_registry_entry *entry = AssetRegistryFind(registry, id);
+    AssetRegistryEntry *entry = AssetRegistryFind(registry, id);
 
     if (!entry || entry->loaded_asset.type != ASSET_TYPE_DATA) {
         return NULL;
@@ -453,8 +453,9 @@ const void *AssetRegistryGetData(asset_registry *registry, uint32_t id, size_t *
             0
         );
 
-        if (!data)
+        if (!data) {
             return NULL;
+        }
 
         entry->loaded_asset.data.raw.data = data;
         entry->loaded_asset.data.raw.size = size;
@@ -468,11 +469,11 @@ const void *AssetRegistryGetData(asset_registry *registry, uint32_t id, size_t *
     return entry->loaded_asset.data.raw.data;
 }
 
-Texture *AssetRegistryGetTexture(asset_registry *registry, uint32_t id) {
-    asset_registry_entry *entry = AssetRegistryFind(registry, id);
+Texture AssetRegistryGetTexture(AssetRegistry *registry, uint32_t id) {
+    AssetRegistryEntry *entry = AssetRegistryFind(registry, id);
 
     if (!entry || entry->loaded_asset.type != ASSET_TYPE_TEXTURE) {
-        return NULL;
+        return (Texture){0};
     }
 
     if (!entry->loaded_asset.loaded) {
@@ -487,14 +488,14 @@ Texture *AssetRegistryGetTexture(asset_registry *registry, uint32_t id) {
 
         if (!data || size > INT_MAX) {
             mz_free(data);
-            return NULL;
+            return (Texture){0};
         }
 
         const char *extension = GetFileExtension(entry->archive_path);
 
         if (!extension) {
             mz_free(data);
-            return NULL;
+            return (Texture){0};
         }
 
         Image image = LoadImageFromMemory(
@@ -506,7 +507,7 @@ Texture *AssetRegistryGetTexture(asset_registry *registry, uint32_t id) {
         mz_free(data);
 
         if (!image.data) {
-            return NULL;
+            return (Texture){0};
         }
 
         Texture texture = LoadTextureFromImage(image);
@@ -514,21 +515,21 @@ Texture *AssetRegistryGetTexture(asset_registry *registry, uint32_t id) {
         UnloadImage(image);
 
         if (texture.id == 0) {
-            return NULL;
+            return (Texture){0};
         }
 
         entry->loaded_asset.data.texture.texture = texture;
         entry->loaded_asset.loaded = true;
     }
 
-    return &entry->loaded_asset.data.texture.texture;
+    return entry->loaded_asset.data.texture.texture;
 }
 
-Sound *AssetRegistryGetSound(asset_registry *registry, uint32_t id) {
-    asset_registry_entry *entry = AssetRegistryFind(registry, id);
+Sound AssetRegistryGetSound(AssetRegistry *registry, uint32_t id) {
+    AssetRegistryEntry *entry = AssetRegistryFind(registry, id);
 
     if (!entry || entry->loaded_asset.type != ASSET_TYPE_SOUND) {
-        return NULL;
+        return (Sound){0};
     }
 
     if (!entry->loaded_asset.loaded) {
@@ -543,14 +544,14 @@ Sound *AssetRegistryGetSound(asset_registry *registry, uint32_t id) {
 
         if (!data || size > INT_MAX) {
             mz_free(data);
-            return NULL;
+            return (Sound){0};
         }
 
         const char *extension = GetFileExtension(entry->archive_path);
 
         if (!extension) {
             mz_free(data);
-            return NULL;
+            return (Sound){0};
         }
 
         Wave wave = LoadWaveFromMemory(
@@ -562,7 +563,7 @@ Sound *AssetRegistryGetSound(asset_registry *registry, uint32_t id) {
         mz_free(data);
 
         if (!wave.data) {
-            return NULL;
+            return (Sound){0};
         }
 
         Sound sound = LoadSoundFromWave(wave);
@@ -570,21 +571,21 @@ Sound *AssetRegistryGetSound(asset_registry *registry, uint32_t id) {
         UnloadWave(wave);
 
         if (!sound.stream.buffer) {
-            return NULL;
+            return (Sound){0};
         }
 
         entry->loaded_asset.data.sound.sound = sound;
         entry->loaded_asset.loaded = true;
     }
 
-    return &entry->loaded_asset.data.sound.sound;
+    return entry->loaded_asset.data.sound.sound;
 }
 
-Music *AssetRegistryGetMusic( asset_registry *registry, uint32_t id) {
-    asset_registry_entry *entry = AssetRegistryFind(registry, id);
+Music AssetRegistryGetMusic(AssetRegistry *registry, uint32_t id) {
+    AssetRegistryEntry *entry = AssetRegistryFind(registry, id);
 
     if (!entry || entry->loaded_asset.type != ASSET_TYPE_MUSIC) {
-        return NULL;
+        return (Music){0};
     }
 
     if (!entry->loaded_asset.loaded) {
@@ -599,14 +600,14 @@ Music *AssetRegistryGetMusic( asset_registry *registry, uint32_t id) {
 
         if (!data || size > INT_MAX) {
             mz_free(data);
-            return NULL;
+            return (Music){0};
         }
 
         const char *extension = GetFileExtension(entry->archive_path);
 
         if (!extension) {
             mz_free(data);
-            return NULL;
+            return (Music){0};
         }
 
         Music music = LoadMusicStreamFromMemory(
@@ -617,7 +618,7 @@ Music *AssetRegistryGetMusic( asset_registry *registry, uint32_t id) {
 
         if (!music.stream.buffer) {
             mz_free(data);
-            return NULL;
+            return (Music){0};
         }
 
         entry->loaded_asset.data.music.music = music;
@@ -626,14 +627,20 @@ Music *AssetRegistryGetMusic( asset_registry *registry, uint32_t id) {
         entry->loaded_asset.loaded = true;
     }
 
-    return &entry->loaded_asset.data.music.music;
+    return entry->loaded_asset.data.music.music;
 }
 
-Font *AssetRegistryGetFont(asset_registry *registry, uint32_t id) {
-    asset_registry_entry *entry = AssetRegistryFind(registry, id);
+Font AssetRegistryGetFont(
+    AssetRegistry *registry,
+    uint32_t id,
+    int font_size,
+    const int *codepoints,
+    int codepoint_count
+) {
+    AssetRegistryEntry *entry = AssetRegistryFind(registry, id);
 
     if (!entry || entry->loaded_asset.type != ASSET_TYPE_FONT) {
-        return NULL;
+        return (Font){0};
     }
 
     if (!entry->loaded_asset.loaded) {
@@ -648,39 +655,39 @@ Font *AssetRegistryGetFont(asset_registry *registry, uint32_t id) {
 
         if (!data || size > INT_MAX) {
             mz_free(data);
-            return NULL;
+            return (Font){0};
         }
 
         const char *extension = GetFileExtension(entry->archive_path);
 
         if (!extension) {
             mz_free(data);
-            return NULL;
+            return (Font){0};
         }
 
         Font font = LoadFontFromMemory(
             extension,
             data,
             (int)size,
-            32,
-            NULL,
-            0
+            font_size,
+            codepoints,
+            codepoint_count
         );
 
         mz_free(data);
 
         if (font.texture.id == 0) {
-            return NULL;
+            return (Font){0};
         }
 
         entry->loaded_asset.data.font.font = font;
         entry->loaded_asset.loaded = true;
     }
 
-    return &entry->loaded_asset.data.font.font;
+    return entry->loaded_asset.data.font.font;
 }
 
-asset_type AssetTypeFromString(const char *type) {
+AssetType AssetTypeFromString(const char *type) {
     if (!type) {
         return ASSET_TYPE_UNKNOWN;
     }
@@ -708,7 +715,7 @@ asset_type AssetTypeFromString(const char *type) {
     return ASSET_TYPE_UNKNOWN;
 }
 
-const char *AssetTypeToString(asset_type type) {
+const char *AssetTypeToString(AssetType type) {
     switch (type) {
         case ASSET_TYPE_TEXTURE:
             return "TEXTURE";
@@ -730,14 +737,14 @@ const char *AssetTypeToString(asset_type type) {
     }
 }
 
-bool AssetRegistryUnload(asset_registry *registry, uint32_t id) {
-    asset_registry_entry *entry = AssetRegistryFind(registry, id);
+bool AssetRegistryUnload(AssetRegistry *registry, uint32_t id) {
+    AssetRegistryEntry *entry = AssetRegistryFind(registry, id);
 
     if (!entry || !entry->loaded_asset.loaded) {
         return false;
     }
 
-    asset *loaded = &entry->loaded_asset;
+    Asset *loaded = &entry->loaded_asset;
 
     switch (loaded->type) {
         case ASSET_TYPE_TEXTURE:
@@ -779,7 +786,7 @@ bool AssetRegistryUnload(asset_registry *registry, uint32_t id) {
     return true;
 }
 
-void AssetRegistryUnloadAll(asset_registry *registry) {
+void AssetRegistryUnloadAll(AssetRegistry *registry) {
     if (!registry || !registry->initialized) {
         return;
     }
@@ -828,7 +835,11 @@ bool IsSafeAssetPath(const char *path) {
     return true;
 }
 
-bool CreateAssetPackage(const char *folder_path, void **out_data, size_t *out_size) {
+bool CreateAssetPackage(
+    const char *folder_path,
+    void **out_data,
+    size_t *out_size
+) {
     if (out_data == NULL || out_size == NULL) {
         return false;
     }

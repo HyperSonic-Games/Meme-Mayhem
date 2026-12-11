@@ -61,8 +61,6 @@ Any violation of the Non-Commercial Restriction, Mod Requirements, or attributio
 #include <stdbool.h>
 
 #include "localized_text.h"
-#include "raylib/src/config.h"
-#include "raylib/src/raylib.h"
 
 const char *STRING_TABLE[LANGUAGE_COUNT][STRINGID_COUNT] = {
     [LANGUAGE_EN] = {

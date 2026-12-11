@@ -63,6 +63,14 @@ Any violation of the Non-Commercial Restriction, Mod Requirements, or attributio
 #include "scene_manager.h"
 #include <stdint.h>
 
+#define MAIN_MENU_NO_BUTTON UINT8_C(0)
+
+#define MAIN_MENU_PLAY_BUTTON UINT8_C(1)
+
+#define MAIN_MENU_CREDITS_BUTTON UINT8_C(2)
+
+#define MAIN_MENU_QUIT_BUTTON UINT8_C(3)
+
 /*
 scene ID for the main menu scene
 */

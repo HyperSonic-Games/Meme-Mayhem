@@ -58,6 +58,8 @@ The Software is provided “AS IS”, without warranty of any kind, express or i
 Any violation of the Non-Commercial Restriction, Mod Requirements, or attribution requirements automatically terminates this license.
 */
 #include "display.h"
+#include "raylib.h"
+#include "raylib_includes.h"
 #include <math.h>
 
 static RenderTexture2D target = {0};
@@ -96,6 +98,7 @@ void InitDisplay(int windowWidth, int windowHeight, const char *title) {
     SetConfigFlags(flags);
     InitWindow(windowWidth, windowHeight, title);
     SetWindowMinSize(VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
+    SetExitKey(KEY_NULL);
 
     target = LoadRenderTexture(VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
     SetTextureFilter(target.texture, TEXTURE_FILTER_POINT);
@@ -104,11 +107,13 @@ void InitDisplay(int windowWidth, int windowHeight, const char *title) {
 }
 
 void ShutdownDisplay(void) {
-    if (target.id > 0) {
-        UnloadRenderTexture(target);
-        target = (RenderTexture2D){0};
+    if (IsWindowReady()) {
+        if (target.id > 0) {
+            UnloadRenderTexture(target);
+            target = (RenderTexture2D){0};
+        }
+        CloseWindow();
     }
-    CloseWindow();
 }
 
 void DisplayBeginFrame(void) {

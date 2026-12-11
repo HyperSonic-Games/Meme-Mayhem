@@ -84,4 +84,10 @@ preventing that is the responsibility of the mod and/or its user
 */
 #define MM_IS_SOURCE_MODDED 0
 
+/*
+FPS cap for the game
+set at 120 by default
+*/
+#define MM_FPS_CAP 120
+
 #endif // MEME_MAYHEM_COMMON_GLOBAL_FLAGS_H

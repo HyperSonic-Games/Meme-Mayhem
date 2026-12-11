@@ -58,8 +58,11 @@ The Software is provided “AS IS”, without warranty of any kind, express or i
 Any violation of the Non-Commercial Restriction, Mod Requirements, or attribution requirements automatically terminates this license.
 */
 
+#include "cclass.h"
 #include "global_flags.h"
+#include "localized_text.h"
 #include "raylib.h"
+#include <string.h>
 
 #define STR_HELPER(x) #x
 #define STR(x) STR_HELPER(x)
@@ -68,7 +71,7 @@ Any violation of the Non-Commercial Restriction, Mod Requirements, or attributio
 #define BOOL_STR_HELPER(x) BOOL_STR_##x
 #define BOOL_STR(x) BOOL_STR_HELPER(x)
 
-#define WINDOW_TITLE "Meme Maymem | Version: " STR(MM_VERSION) \
+#define WINDOW_TITLE "Meme Mayhem | Version: " STR(MM_VERSION) \
 " | Is Source Modded: " BOOL_STR(MM_IS_SOURCE_MODDED)
 
 // raygui impl
@@ -76,71 +79,215 @@ Any violation of the Non-Commercial Restriction, Mod Requirements, or attributio
 
 #include "raylib_includes.h"
 #include "display.h"
-
+#include "asset_system.h"
 #include "scene_manager.h"
-
 #include "main_menu.h"
+#include "error_system.h"
 
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <stdio.h>
+#include <stdnoreturn.h>
 
-void CrashAndBurn(void) {
-    fprintf(
-        stderr,
-        "Well this is not suposed to happen...\nplease report this to us at https://discord.com/invite/AFD9KwPCXk"
-    );
-    abort();
-}
-
-void FailGracefuly(const char* err_msg) {
-    ShutdownDisplay();
-    fprintf(
-        stderr,
-        "%s", err_msg
-    );
-    exit(EXIT_FAILURE);
-}
 
 char *current_scene_id = NULL;
 SceneManager *scene_manager = NULL;
 
+
+/*
+NOTE(A-Boring-Square): this is temporary
+and should be freed as soon as posible as we only use it to bootstrap the
+main menu sadly we do have to waste some memory as this does have to stay
+around for the program's lifetime as we could switch back to the main menu
+for lots of reasons at any time 
+*/
+AssetRegistry *bootstrap_registry = NULL;
+void *bootstrap_asset_package = NULL;
+size_t bootstrap_asset_package_size;
+
+/*
+NOTE(A-Boring-Square): this is unused currently
+TODO(A-Boring-Square): actualy load the game's asset registry
+this should live until the end of the program
+*/
+AssetRegistry *asset_registry = NULL;
+
+
 void Init(void) {
+
+    bool did_create_package = CreateAssetPackage(
+        "Assets",
+        &bootstrap_asset_package,
+        &bootstrap_asset_package_size
+    );
+
+    if (did_create_package == false) {
+        ShutdownDisplay();
+        FailGracefully("main.c:Init | Could not create an asset package for bootstrap");
+    }
+
     InitDisplay(VIRTUAL_WIDTH, VIRTUAL_HEIGHT, WINDOW_TITLE);
+
+    FILE *manifest_file = fopen("Assets/manifest.csv", "r");
+
+    fseek(manifest_file, 0, SEEK_END);
+    long file_size = ftell(manifest_file);
+    rewind(manifest_file);
+
+    if (manifest_file == NULL) {
+        ShutdownDisplay();
+        FailGracefully("main.c:Init | ");
+    }
+    
+    char *content = malloc(file_size + 1);
+    
+    if (content == NULL) {
+        ShutdownDisplay();
+        FailGracefully("main.c:Init | could not allocate memory for a string");
+    }
+    
+    size_t bytes_read = fread(content, 1, file_size, manifest_file);
+    content[bytes_read] = '\0';
+    fclose(manifest_file);
+
+    bootstrap_registry = malloc(sizeof(AssetRegistry));
+
+    if (bootstrap_registry == NULL) {
+        ShutdownDisplay();
+        FailGracefully("main.c:Init | could not allocate memory for the bootstrap registry");
+    }
+
+    bool did_create_registry = AssetRegistryInit(
+        bootstrap_registry,
+        bootstrap_asset_package,
+        bootstrap_asset_package_size,
+        content,
+        (size_t)file_size
+    );
+
+    free(content);
+
+    if (did_create_registry == false) {
+        ShutdownDisplay();
+        FailGracefully("main.c:Init.c | could not create an asset registry");
+    }
+
+    int codepoints[95 + 256];
+    int count = 0;
+
+    for (int i = 32; i <= 126; i++) codepoints[count++] = i;
+    for (int i = 0x0400; i <= 0x04FF; i++) codepoints[count++] = i;
+
+
+    GuiSetFont(
+        AssetRegistryGetFont(
+            bootstrap_registry,
+            4000,
+            10,
+            codepoints,count
+        )
+    );
+
     #ifdef NDEBUG
     ToggleBorderlessWindowed();
     #endif
-    SetTargetFPS(120);
+
+    SetTargetFPS(MM_FPS_CAP);
 
     scene_manager = NEW(SceneManager);
 
     if (scene_manager == NULL) {
-        fprintf(
-            stderr,
+        ShutdownDisplay();
+        FailGracefully(
             "main.c:Init | Could not allocate memory for the scene manager\n"
         );
-        exit(EXIT_FAILURE);
     }
 
+    Scene main_menu_scene = CreateMainMenuScene();
+
+    bool add_scene_ok = METHOD_CALL(
+        scene_manager,
+        AddScene,
+        main_menu_scene,
+        MAIN_MENU_SCENE_ID
+    );
+
+    if (add_scene_ok == false) {
+        ShutdownDisplay();
+        FailGracefully(
+            "main.c:Init | Could not setup the scene for the Main Menu"
+        );
+    }
+
+    bool switch_scene_ok = METHOD_CALL(scene_manager, SwitchScene, MAIN_MENU_SCENE_ID);
+
+    if (switch_scene_ok == false) {
+        ShutdownDisplay();
+        FailGracefully(
+            "main.c:Init | Could not switch scenes to the Main Menu"
+        );
+    }
+    current_scene_id = MAIN_MENU_SCENE_ID;
+}
+
+void Shutdown(void) {
+    DELETE(SceneManager, scene_manager);
+
+    AssetRegistryShutdown(bootstrap_registry);
+    free(bootstrap_asset_package);
+    free(bootstrap_registry);
+    
+    // TODO(A-Boring-Square): add the unload for the game client registry
+    // alongside the bootstrap registry
+    // AssetRegistryUnloadAll()
+
+    ShutdownDisplay();
 }
 
 int main() {
     Init();
 
-    while(!WindowShouldClose()) {
+    void *scene_data;
 
+    MainMenuSceneData main_menu_data = { 0 };
+    bool should_quit = false;
 
-
-        // Draw FPS in debug mode and also clear the screen
+    while (!WindowShouldClose() && !should_quit) {
         DisplayBeginFrame();
         ClearBackground(BLACK);
+
+        if (current_scene_id != NULL && strcmp(current_scene_id, MAIN_MENU_SCENE_ID) == 0) {
+            main_menu_data.button_pressed = MAIN_MENU_NO_BUTTON;
+
+            bool run_ok = METHOD_CALL(scene_manager, RunScene, &main_menu_data); 
+            if (!run_ok) {
+                CrashAndBurn();
+            }
+
+            switch (main_menu_data.button_pressed) {
+                case MAIN_MENU_PLAY_BUTTON:
+                    // METHOD_CALL(scene_manager, SwitchScene, GAME_SCENE_ID);
+                    // current_scene_id = GAME_SCENE_ID;
+                    break;
+                case MAIN_MENU_CREDITS_BUTTON:
+                    // METHOD_CALL(scene_manager, SwitchScene, CREDITS_SCENE_ID);
+                    // current_scene_id = CREDITS_SCENE_ID;
+                    break;
+                case MAIN_MENU_QUIT_BUTTON:
+                    should_quit = true;
+                    break;
+                default:
+                    break;
+            }
+        }
+
         #ifndef NDEBUG
         DrawFPS(0, 0);
         #endif
         DisplayEndFrame();
-        
     }
 
+    Shutdown();
     return 0;
 }

@@ -104,82 +104,82 @@ Any violation of the Non-Commercial Restriction, Mod Requirements, or attributio
 typedef enum {
     ASSET_TYPE_UNKNOWN = 0, // this is an error!
 
-    ASSET_TYPE_TEXTURE, // image files
-    ASSET_TYPE_SOUND, // short WAV files
-    ASSET_TYPE_MUSIC, // longer music files
-    ASSET_TYPE_FONT, // font files in TTF format
+    ASSET_TYPE_TEXTURE, // image files usualy in .png
+    ASSET_TYPE_SOUND, // short .wav files
+    ASSET_TYPE_MUSIC, // longer music files usualy .ogg vorbis files
+    ASSET_TYPE_FONT, // font files in .ttf format
 
     ASSET_TYPE_DATA, // generic data
 
-} asset_type;
+} AssetType;
 
 typedef struct {
     Texture texture;
-} asset_texture_data;
+} AssetTextureData;
 
 typedef struct {
     Sound sound;
-} asset_sound_data;
+} AssetSoundData;
 
 typedef struct {
     Music music;
     void *file_data;
     size_t file_size;
-} asset_music_data;
+} AssetMusicData;
 
 typedef struct {
     Font font;
-} asset_font_data;
+} AssetFontData;
 
 typedef struct {
     void *data;
     size_t size;
-} asset_raw_data;
+} AssetRawData;
 
 // Asset
 typedef struct {
     uint32_t id;
-    asset_type type;
+    AssetType type;
     union {
-        asset_texture_data texture;
-        asset_sound_data sound;
-        asset_music_data music;
-        asset_font_data font;
-        asset_raw_data raw;
+        AssetTextureData texture;
+        AssetSoundData sound;
+        AssetMusicData music;
+        AssetFontData font;
+        AssetRawData raw;
     } data;
     bool loaded;
-} asset;
+} Asset;
 
 // Registry entry
 typedef struct {
     uint32_t id;
     char archive_path[MAX_ASSET_ARCHIVE_PATH_LEN];
     mz_uint archive_index;
-    asset loaded_asset;
-} asset_registry_entry;
+    Asset loaded_asset;
+} AssetRegistryEntry;
 
 // Asset registry
 typedef struct {
     mz_zip_archive archive;
-    asset_registry_entry *entries;
+    AssetRegistryEntry *entries;
     uint32_t count;
     uint32_t capacity;
     bool initialized;
-} asset_registry;
+} AssetRegistry;
 
 // Manifest entry
 typedef struct {
     uint32_t id;
     char path[MAX_ASSET_ARCHIVE_PATH_LEN];
-    asset_type type;
-} asset_manifest_entry;
+    AssetType type;
+} AssetManifestEntry;
 
 // Manifest
 typedef struct {
-    asset_manifest_entry *entries;
+    AssetManifestEntry *entries;
     uint32_t count;
     uint32_t capacity;
-} asset_manifest;
+} AssetManifest;
 
 /*
 Initializes the asset registry.
@@ -195,12 +195,10 @@ manifest_data:
 
 manifest_size:
     Size of manifest.csv.
- 
-The registry takes ownership of archive_data and manifest_data
-only if the implementation explicitly documents that behavior.
+
 */
 bool AssetRegistryInit(
-    asset_registry *registry,
+    AssetRegistry *registry,
     const void *archive_data,
     size_t archive_size,
     const char *manifest_data,
@@ -210,40 +208,46 @@ bool AssetRegistryInit(
 /*
 Releases all loaded assets, registry memory, and archive resources.
 */
-void AssetRegistryShutdown(asset_registry *registry);
+void AssetRegistryShutdown(AssetRegistry *registry);
 
 /*
 Determines the asset category from its server-assigned ID.
 
 Returns `ASSET_TYPE_UNKNOWN` if the ID is outside all defined ranges.
 */
-asset_type AssetTypeFromID(uint32_t id);
+AssetType AssetTypeFromID(uint32_t id);
 
 /*
 Finds an asset by its server assigned numeric ID.
 */
-asset_registry_entry *AssetRegistryFind(asset_registry *registry, uint32_t id);
+AssetRegistryEntry *AssetRegistryFind(AssetRegistry *registry, uint32_t id);
 
 /*
 Loads and returns a texture.
 Returns NULL if the ID is invalid or has the wrong type.
 */
-Texture *AssetRegistryGetTexture(asset_registry *registry, uint32_t id);
+Texture AssetRegistryGetTexture(AssetRegistry *registry, uint32_t id);
 
 /*
 Loads and returns a sound.
 */
-Sound *AssetRegistryGetSound(asset_registry *registry, uint32_t id);
+Sound AssetRegistryGetSound(AssetRegistry *registry, uint32_t id);
 
 /*
 Loads and returns music.
 */
-Music *AssetRegistryGetMusic(asset_registry *registry, uint32_t id);
+Music AssetRegistryGetMusic(AssetRegistry *registry, uint32_t id);
 
 /*
 Loads and returns a font.
 */
-Font *AssetRegistryGetFont(asset_registry *registry,uint32_t id);
+Font AssetRegistryGetFont(
+    AssetRegistry *registry,
+    uint32_t id,
+    int font_size,
+    const int *codepoints,
+    int codepoint_count
+);
 
 /*
 Loads and returns raw asset data.
@@ -251,27 +255,27 @@ Loads and returns raw asset data.
 out_size receives the extracted data size.
 Returned data remains valid until registry shutdown.
 */
-const void *AssetRegistryGetData(asset_registry *registry, uint32_t id, size_t *out_size);
+const void *AssetRegistryGetData(AssetRegistry *registry, uint32_t id, size_t *out_size);
 
-bool AssetRegistryHas(const asset_registry *registry, uint32_t id);
+bool AssetRegistryHas(const AssetRegistry *registry, uint32_t id);
 
-asset_type AssetRegistryGetType(const asset_registry *registry, uint32_t id);
+AssetType AssetRegistryGetType(const AssetRegistry *registry, uint32_t id);
 
-uint32_t AssetRegistryGetCount(const asset_registry *registry);
+uint32_t AssetRegistryGetCount(const AssetRegistry *registry);
 
-asset_type AssetTypeFromString(const char *type);
+AssetType AssetTypeFromString(const char *type);
 
-const char *AssetTypeToString(asset_type type);
+const char *AssetTypeToString(AssetType type);
 
 /*
 Unloads a previously loaded asset without removing its manifest entry.
 */
-bool AssetRegistryUnload(asset_registry *registry, uint32_t id);
+bool AssetRegistryUnload(AssetRegistry *registry, uint32_t id);
 
 /*
 Unloads every loaded asset while keeping the registry and archive.
 */
-void AssetRegistryUnloadAll(asset_registry *registry);
+void AssetRegistryUnloadAll(AssetRegistry *registry);
 
 /*
 Builds the asset package from a directory
@@ -283,6 +287,5 @@ bool CreateAssetPackage(
     void **out_data,
     size_t *out_size
 );
-
 
 #endif // MEME_MAYHEM_COMMON_ASSET_SYSTEM_H

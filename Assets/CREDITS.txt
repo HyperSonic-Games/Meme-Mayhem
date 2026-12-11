@@ -11,11 +11,11 @@ ENet: Lee Salzman
 miniz: RAD Game Tools and Valve Software. Rich Geldreich and Tenacious Software LLC
 cclass: A-Boring-Square
 
-THIRD-PARTY ASSETS
-Open Sans Font: https://github.com/googlefonts/opensans
+THIRD PARTY ASSETS
+Tiny5 Font: https://fonts.google.com/specimen/Tiny5
 
 GRAPHICS & ART
-Additional artists and asset contributors: To be announced
+Harry & Co: Silli Goober :P & Artist
 
 MUSIC
 Music contributors and sources: To be announced
