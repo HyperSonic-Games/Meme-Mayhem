@@ -1,5 +1,14 @@
 cmake_minimum_required(VERSION 3.20)
 
+# Auto-detect MinGW cross compilation on Linux before project() initializes platform vars
+if(CMAKE_C_COMPILER MATCHES "mingw32")
+    set(CMAKE_SYSTEM_NAME Windows)
+    set(CMAKE_RC_COMPILER x86_64-w64-mingw32-windres)
+    
+    # Bundle MinGW runtime libraries (libgcc, winpthread) directly into the .exe
+    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -static")
+endif()
+
 project(MemeMayhem
     VERSION 0.1.0
     LANGUAGES C
@@ -100,6 +109,7 @@ target_include_directories(Common PUBLIC
 target_link_libraries(Common PUBLIC
     enet
     miniz
+    raylib
 )
 
 if(MM_BUILD_CLIENT)
