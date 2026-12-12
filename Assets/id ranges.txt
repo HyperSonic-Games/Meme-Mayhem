@@ -73,3 +73,6 @@ outside the regular asset registry
 "splash.txt" - Contains splash-screen text used by the client
 These files are handled separately from "manifest.csv" and the regular asset
 synchronization system
+
+"style.rgs" - Contains GUI Style and is used by the client this should not be replaced
+unless you undersatand what it does and how it works (default style is genisis from ralib)

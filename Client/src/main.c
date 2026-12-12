@@ -129,16 +129,18 @@ void Init(void) {
 
     InitDisplay(VIRTUAL_WIDTH, VIRTUAL_HEIGHT, WINDOW_TITLE);
 
+    GuiLoadStyle("Assets/MemeMayhemGuiStyle.rgs");
+
     FILE *manifest_file = fopen("Assets/manifest.csv", "r");
+
+    if (manifest_file == NULL) {
+        ShutdownDisplay();
+        FailGracefully("main.c:Init | Failed to open bootstrap manifest file");
+    }
 
     fseek(manifest_file, 0, SEEK_END);
     long file_size = ftell(manifest_file);
     rewind(manifest_file);
-
-    if (manifest_file == NULL) {
-        ShutdownDisplay();
-        FailGracefully("main.c:Init | ");
-    }
     
     char *content = malloc(file_size + 1);
     
@@ -184,7 +186,7 @@ void Init(void) {
         AssetRegistryGetFont(
             bootstrap_registry,
             4000,
-            10,
+            20,
             codepoints,count
         )
     );
