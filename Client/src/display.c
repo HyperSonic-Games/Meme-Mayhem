@@ -62,7 +62,7 @@ Any violation of the Non-Commercial Restriction, Mod Requirements, or attributio
 #include "raylib_includes.h"
 #include <math.h>
 
-static RenderTexture2D target = {0};
+static RenderTexture target = {0};
 static Rectangle destRect = {0};
 static float scale = 1.0f;
 static int lastScreenWidth = 0;
@@ -110,7 +110,7 @@ void ShutdownDisplay(void) {
     if (IsWindowReady()) {
         if (target.id > 0) {
             UnloadRenderTexture(target);
-            target = (RenderTexture2D){0};
+            target = (RenderTexture){0};
         }
         CloseWindow();
     }

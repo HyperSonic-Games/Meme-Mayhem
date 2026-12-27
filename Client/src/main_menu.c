@@ -95,7 +95,7 @@ typedef struct MainMenuInternalState {
     int splash_font_size;
 } MainMenuInternalState;
 
-char *LoadRandomSplashText(const char *file_path) {
+static char *LoadRandomSplashText(const char *file_path) {
     char *file_data = LoadFileText(file_path);
     if (file_data == NULL) {
         return NULL;
@@ -151,7 +151,7 @@ char *LoadRandomSplashText(const char *file_path) {
     return result;
 }
 
-char *WrapSplashText(
+static char *WrapSplashText(
     const char *text,
     float max_width,
     int font_size,
@@ -230,7 +230,7 @@ float MeasureWrappedTextHeight(int line_count, int font_size) {
     return (line_count * ((float)font_size + line_spacing)) + 8.0f;
 }
 
-bool init_scene(Scene *self) {
+static bool init_scene(Scene *self) {
     if (self == NULL) {
         return false;
     }
@@ -298,7 +298,7 @@ bool init_scene(Scene *self) {
     return true;
 }
 
-bool run_scene(Scene *self, void *data) {
+static bool run_scene(Scene *self, void *data) {
     if (self == NULL || data == NULL) {
         return false;
     }
@@ -457,7 +457,7 @@ bool run_scene(Scene *self, void *data) {
     return true;
 }
 
-bool cleanup_scene(Scene *self) {
+static bool cleanup_scene(Scene *self) {
     if (self == NULL) {
         return false;
     }

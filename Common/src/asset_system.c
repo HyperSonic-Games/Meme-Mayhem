@@ -70,7 +70,7 @@ Any violation of the Non-Commercial Restriction, Mod Requirements, or attributio
 
 
 
-char *TrimWhitespace(char *str) {
+static char *TrimWhitespace(char *str) {
     while (isspace((unsigned char)*str)) {
         str++;
     }
@@ -86,7 +86,7 @@ char *TrimWhitespace(char *str) {
     return str;
 }
 
-bool AssetRegistryGrow(AssetRegistry *registry) {
+static bool AssetRegistryGrow(AssetRegistry *registry) {
     if (registry->count < registry->capacity) {
         return true;
     }

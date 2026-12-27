@@ -90,4 +90,20 @@ set at 120 by default
 */
 #define MM_FPS_CAP 120
 
+/*
+max suported players
+this is normaly 20
+but if you want to
+you can increase or decrease this number
+but server stability may suffer
+the max number is UINT8_MAX
+and the minimum number is 2
+*/
+#define MAX_SUPORTED_PLAYERS 20
+
+/*
+max number of characters for a player name
+*/
+#define MAX_PLAYER_NAME_LEN 100
+
 #endif // MEME_MAYHEM_COMMON_GLOBAL_FLAGS_H

@@ -79,7 +79,7 @@ struct SceneEntry {
 INTERNAL
 copies a string into newly allocated memory
 */
-char *CopyStringToNewMemory(const char *str) {
+static char *CopyStringToNewMemory(const char *str) {
     if (str == NULL) {
         return NULL;
     }
@@ -100,7 +100,7 @@ INTERNAL
 finds a scene by ID
 returns its index, or -1 if it does not exist
 */
-int32_t FindScene(SceneManager *self, const char *scene_id) {
+static int32_t FindScene(SceneManager *self, const char *scene_id) {
     if (self == NULL || scene_id == NULL) {
         return -1;
     }

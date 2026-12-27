@@ -114,7 +114,7 @@ this should live until the end of the program
 AssetRegistry *asset_registry = NULL;
 
 
-void Init(void) {
+static void Init(void) {
 
     bool did_create_package = CreateAssetPackage(
         "Assets",
@@ -233,7 +233,7 @@ void Init(void) {
     current_scene_id = MAIN_MENU_SCENE_ID;
 }
 
-void Shutdown(void) {
+static void Shutdown(void) {
     DELETE(SceneManager, scene_manager);
 
     AssetRegistryShutdown(bootstrap_registry);
